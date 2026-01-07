@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="./src/output.css" rel="stylesheet" />
+    <title>Document</title> 
+    <style>
+      .div {
+        border: 1px solid gray;
+        height: 150px;
+        margin: 10px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .div1 {
+        /* border: 2px solid black; */
+        width: 700px;
+        height: 110px;
+        padding: 10px;
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      .div1 h1 {
+        font-weight: bold;
+        font-size: larger;
+      }
+      .div1 p {
+        color: brown;
+      }
+      .div2 button {
+        margin: 10px;
+      }
+
+      .span{
+        display: flex;
+        justify-content: center;
+        color: red;
+      }
+    </style>
+  </head>
+  <body class="flex justify-center box-sizing: border-box">
+    <div
+      id="note"
+      class="w-130 h-dvh border inset-shadow-sm border-gray-300 rounded-2xl relative"
+    >
+      <div class="flex justify-center bg-blue-400 p-3.5 rounded-2xl">
+        <h1 class="text-4xl">Note Text</h1>
+      </div>
+
+      <div class="fixed bottom-6 right-133">
+        <button
+          id="btn1"
+          class="bg-blue-400 h-14 w-14 rounded-full text-4xl flex justify-center text-white hover:bg-blue-600"
+        >
+          +
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="text_card"
+      class="w-130 h-dvh border inset-shadow-sm border-gray-300 rounded-2xl absolute hidden"
+    >
+      <div class="flex justify-center bg-blue-400 p-3.5 rounded-2xl">
+        <h1 class="text-4xl">Tudu Text</h1>
+      </div>
+      <div class="flex justify-center">
+        <textarea
+          class="w-[350px] h-[50px] rounded-2xl border inset-shadow-sm border-gray-300 p-1.5 mt-2.5 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none overflow-hidden custom-scroll"
+          placeholder="Title...."
+        ></textarea>
+      </div>
+      
+    
+      
+      <div class="flex justify-center">
+        <textarea
+          id="text"
+          class="border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-40 inset-shadow-sm box-sizing: border-box p-2.5 resize-none overflow-hidden custom-scroll outline-0 h-[50px] text-e rounded-2xl w-[350px] m-2.5"
+          placeholder="Text here........"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-between ml-[82px] mr-[82px]">
+        <button
+          id="cancel"
+          class="focus:ring-2 focus:ring-red-600 focus:outline-none border-2 h-[50px] w-40 rounded-2xl text-amber-50 bg-red-600"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn"
+          class="focus:ring-2 focus:ring-blue-400 focus:outline-none border-2 h-[50px] w-40 rounded-2xl text-amber-50 bg-blue-400"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+    <script>
+      let text_card = document.querySelector("#text_card");
+      let text = document.querySelector("#text");
+      let title_input = document.querySelector(
+        "textarea[placeholder='Title....']"
+      );
+      let note = document.querySelector("#note");
+      let btn_save = document.querySelector("#btn");
+      let btn_add = document.querySelector("#btn1");
+      let cancel = document.querySelector("#cancel");
+
+      let editingNote = null;
+      // null = add mode, object = edit mode
+
+      // Expand textarea on click
+      text.addEventListener("click", () => {
+        text.classList.add("h-[500px]");
+      });
+
+      // SAVE button
+      btn_save.addEventListener("click", () => {
+        let title = title_input.value.trim();
+        let content = text.value.trim();
+
+        if (title === "" && content === "") return;
+
+        // === EDIT MODE ===
+        if (editingNote) {
+          editingNote.querySelector("h1").innerText = title || "No Title";
+          editingNote.querySelector("p").innerText = content;
+          editingNote = null;
+        }
+        // === ADD MODE ===
+        else {
+          let div = document.createElement("div");
+          div.classList = "div";
+          note.appendChild(div);
+
+          let div1 = document.createElement("div");
+          div1.classList = "div1";
+          div.appendChild(div1);
+
+          let h1 = document.createElement("h1");
+          h1.innerText = title || "No Title";
+          div1.appendChild(h1);
+
+          let p = document.createElement("p");
+          p.innerText = content;
+          div1.appendChild(p);
+
+          let div2 = document.createElement("div");
+          div2.classList = "div2";
+          div.appendChild(div2);
+
+          // DELETE BUTTON
+          let btn_del = document.createElement("button");
+          btn_del.innerText = "Delete";
+          btn_del.className =
+            "focus:ring-2 focus:ring-red-600 focus:outline-none border-2 h-[30px] w-30 rounded-2xl text-amber-50 bg-red-600";
+          div2.appendChild(btn_del);
+
+          btn_del.addEventListener("click", () => {
+            note.removeChild(div);
+          });
+
+          // EDIT BUTTON
+          let btn_edit = document.createElement("button");
+          btn_edit.innerText = "Edit";
+          btn_edit.className =
+            "focus:ring-2 focus:ring-blue-400 focus:outline-none border-2 h-[30px] w-30 rounded-2xl text-amber-50 bg-blue-400";
+          div2.appendChild(btn_edit);
+
+          btn_edit.addEventListener("click", () => {
+            text_card.classList.remove("hidden");
+            note.classList.add("hidden");
+            btn_add.classList.add("hidden");
+
+            title_input.value = h1.innerText;
+            text.value = p.innerText;
+
+            editingNote = div; // store the note being edited
+          });
+        }
+
+        // Reset UI
+        text_card.classList.add("hidden");
+        note.classList.remove("hidden");
+        btn_add.classList.remove("hidden");
+        title_input.value = "";
+        text.value = "";
+      });
+
+      // ADD ( + ) BUTTON
+      btn_add.addEventListener("click", () => {
+        editingNote = null; // ensure add mode
+        title_input.value = "";
+        text.value = "";
+        text_card.classList.remove("hidden");
+        btn_add.classList.add("hidden");
+        note.classList.add("hidden");
+      });
+
+      // CANCEL BUTTON
+      cancel.addEventListener("click", () => {
+        text_card.classList.add("hidden");
+        btn_add.classList.remove("hidden");
+        note.classList.remove("hidden");
+        title_input.value = "";
+        text.value = "";
+        editingNote = null;
+      });
+    </script>
+  </body>
+</html>
